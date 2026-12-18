@@ -1,0 +1,5 @@
+deals.json
+site/data.json
+picks.json
+__pycache__/
+*.tmp

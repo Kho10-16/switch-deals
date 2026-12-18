@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch 港日区折扣推荐</title>
+<meta name="claude:search" content="每天更新的 Nintendo Switch 港区和日区 eShop 折扣列表，价格换算成人民币并附购买推荐。可以按区域、折扣、价格筛选和搜索游戏，查看每日精选和截止日期。像一个游戏比价站或折扣追踪器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#e60012;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#f2f2f2);--mute:light-dark(#666,#a8a8a8);--line:light-dark(#e6e6e6,#2c2c2c);--card:light-dark(#f5f5f5,#1f1f1f);--hk:#e60012;--jp:light-dark(#1f5fbf,#6ea4ff);--good:light-dark(#0a7d3b,#4cd187)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--red);color:#fff;padding:28px 0 24px}
+header h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
+header p{margin:0;max-width:70ch;opacity:.95}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px}
+.meta b{font-size:20px}
+.picks{background:light-dark(#1a1a1a,#0b0b0b);color:#fff;padding:24px 0 28px}
+.picks h2{margin:0 0 14px;font-size:22px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.pick{background:#262626;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-decoration:none}
+.pick:hover,.pick:focus-visible{background:#333;outline:2px solid #fff}
+.pick .t{font-weight:700;font-size:17px;line-height:1.3}
+.pick .r{font-size:14px;color:#cfcfcf}
+.pick .p{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pick .p b{font-size:26px;color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;background:var(--hk)}
+.tag.JP{background:#1f5fbf}
+.off{font-weight:900;color:#ff5a64}
+main{padding:24px 0 48px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+label.ck{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
+label.ck input{min-height:0;width:20px;height:20px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.count{color:var(--mute);font-size:14px;margin:0 0 8px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 14px;background:var(--card);border-radius:10px;text-decoration:none}
+.row:hover{outline:2px solid var(--line)}
+.row .t{font-weight:700;line-height:1.35}
+.row .o{font-size:13px;color:var(--mute);line-height:1.3}
+.row .s{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.row .pr{text-align:end;white-space:nowrap}
+.row .pr b{font-size:20px}
+.myr{color:light-dark(#1f5fbf,#8fbaff)}.pick .p b.myr{color:#8fbaff;font-size:20px}
+.row .pr s{color:var(--mute);font-size:13px}
+.low{color:var(--good);font-weight:700}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;grid-column:1/-1}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--red)}
+.pager{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:18px}
+.pager button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.pager button:disabled{opacity:.3;cursor:default}
+footer{border-top:1px solid var(--line);padding:20px 0 32px;color:var(--mute);font-size:14px}
+#load{padding:40px 0;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.row .pr{text-align:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Switch 港区 · 日区 折扣推荐</h1>
+  <p id="summary">每天自动抓取港区和日区 eShop 的打折游戏，换算成人民币，并挑出值得买的。</p>
+  <div class="meta" id="meta"></div>
+</div></header>
+
+<section class="picks"><div class="wrap">
+  <h2>今日精选</h2>
+  <div class="pgrid" id="picks"><p id="load">正在载入数据…</p></div>
+</div></section>
+
+<main><div class="wrap">
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="区域">
+      <button id="r-all" data-r="" aria-pressed="true">全部</button>
+      <button id="r-hk" data-r="HK" aria-pressed="false">港区</button>
+      <button id="r-jp" data-r="JP" aria-pressed="false">日区</button>
+    </div>
+    <input type="search" id="q" placeholder="搜索游戏名或厂商（简体 / 原名都可以）" aria-label="搜索">
+    <select id="sort" aria-label="排序">
+      <option value="score">按推荐分</option>
+      <option value="pct">按折扣力度</option>
+      <option value="cny">按价格从低到高</option>
+      <option value="end">按截止日期</option>
+    </select>
+    <select id="minpct" aria-label="最低折扣">
+      <option value="0">任意折扣</option>
+      <option value="50">5 折以下</option>
+      <option value="70">3 折以下</option>
+      <option value="90">1 折以下</option>
+    </select>
+    <select id="maxcny" aria-label="最高价格">
+      <option value="0">任意价格（人民币）</option>
+      <option value="20">20 元以内</option>
+      <option value="50">50 元以内</option>
+      <option value="100">100 元以内</option>
+      <option value="200">200 元以内</option>
+    </select>
+    <label class="ck"><input type="checkbox" id="good" checked> 只看推荐分 ≥ 60</label>
+    <label class="ck"><input type="checkbox" id="lowonly"> 只看史低</label>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="list" id="list"></div>
+  <div class="pager"><button id="prev">上一页</button><span id="pg"></span><button id="next">下一页</button></div>
+</div></main>
+
+<footer><div class="wrap">
+  <p>推荐分 = 折扣力度 + 原价档位 + 知名厂商 + 史低加成（满 14 天历史后生效），用来过滤低价小品，不代表游戏评分。价格为当天抓取，以 eShop 实际显示为准；人民币按当日汇率换算，不含港区/日区点卡溢价。游戏名已统一转为简体中文：港区由繁体自动转换，日区部分游戏为人工翻译，其余显示原名。今日精选由规则自动挑选。日区版本未必带中文，购买前请在商店页确认语言。</p>
+  <p id="fx"></p>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PER=50;
+let D=null,R=[],st={r:'',page:0};
+try{const s=JSON.parse(localStorage.getItem('sd-filters')||'{}');if(s.r!=null)st.r=s.r;for(const k of['q','sort','minpct','maxcny'])if(s[k]!=null)$(k).value=s[k];for(const k of['good','lowonly'])if(s[k]!=null)$(k).checked=s[k]}catch(e){}
+const saveF=()=>{try{localStorage.setItem('sd-filters',JSON.stringify({r:st.r,q:$('q').value,sort:$('sort').value,minpct:$('minpct').value,maxcny:$('maxcny').value,good:$('good').checked,lowonly:$('lowonly').checked}))}catch(e){}};
+const money=(cur,v)=>cur==='HK'?'HK$'+v:v.toLocaleString()+' 円';
+const daysLeft=e=>{if(!e)return '';const t=new Date(e+'T23:59:59+08:00'),n=Math.ceil((t-Date.now())/864e5);return n<=0?'今天结束':n<=3?`<span class="off">剩 ${n} 天</span>`:`至 ${e.slice(5).replace('-','/')}`};
+const rm=v=>D.fx.MYR_PER_CNY?'RM'+(v*D.fx.MYR_PER_CNY).toFixed(2):'';
+function obj(r){const o={};D.cols.forEach((c,i)=>o[c]=r[i]);return o}
+
+function renderPicks(){
+  const p=D.picks||{},idx=new Map(D.rows.map(r=>[r[0]+':'+r[1],r]));
+  if(p.summary)$('summary').textContent=p.summary;
+  const html=(p.items||[]).map(it=>{const r=idx.get(it.region+':'+it.id);if(!r)return '';const o=obj(r);
+    return `<a class="pick" href="${esc(o.url)}"><div><span class="tag ${esc(o.region)}">${o.region==='HK'?'港区':'日区'}</span> <span class="off">-${o.pct}%</span></div>
+    <div class="t">${esc(o.title)}</div>${o.orig&&o.orig!==o.title?`<div class="r">${esc(o.orig)}</div>`:''}
+    <div class="p"><b>¥${o.cny}</b><b class="myr">${rm(o.cny)}</b><span>${esc(money(o.region,o.sale))}</span>${it.alt?`<span class="r">· ${esc(it.alt)}</span>`:''}</div>
+    <div class="r">${esc(it.reason)}</div><div class="r">${daysLeft(o.end)}</div></a>`}).join('');
+  $('picks').innerHTML=html||'<p>今天还没有精选。</p>';
+}
+
+function apply(){
+  const q=$('q').value.trim().toLowerCase(),mp=+$('minpct').value,mc=+$('maxcny').value,g=$('good').checked,lo=$('lowonly').checked,s=$('sort').value;
+  R=D.rows.filter(r=>(!st.r||r[0]===st.r)&&r[5]>=mp&&(!mc||r[6]<=mc)&&(!g||r[12]>=60)&&(!lo||r[11])&&(!q||(r[2]+' '+r[14]+' '+r[8]).toLowerCase().includes(q)));
+  const k={score:(a,b)=>b[12]-a[12],pct:(a,b)=>b[5]-a[5]||b[12]-a[12],cny:(a,b)=>a[6]-b[6],end:(a,b)=>(a[7]||'9').localeCompare(b[7]||'9')}[s];
+  R.sort(k);st.page=0;saveF();draw();
+}
+function draw(){
+  const n=R.length,pages=Math.max(1,Math.ceil(n/PER));st.page=Math.min(st.page,pages-1);
+  $('count').textContent=`共 ${n.toLocaleString()} 款`;
+  $('list').innerHTML=R.slice(st.page*PER,st.page*PER+PER).map(r=>{const o=obj(r);
+    return `<a class="row" href="${esc(o.url)}"><div><div class="t"><span class="tag ${esc(o.region)}">${o.region==='HK'?'港':'日'}</span> ${esc(o.title)}</div>${o.orig&&o.orig!==o.title?`<div class="o">${esc(o.orig)}</div>`:''}
+    <div class="s"><span>${esc(o.publisher)}</span>${o.hard==='Switch 2'?'<span>Switch 2</span>':''}<span>${daysLeft(o.end)}</span>${o.low?'<span class="low">史低</span>':''}<span>推荐分 ${o.score}</span></div></div>
+    <div class="pr"><span class="off">-${o.pct}%</span> <b>¥${o.cny}</b> <b class="myr">${rm(o.cny)}</b><br><s>${esc(money(o.region,o.regular))}</s> → ${esc(money(o.region,o.sale))}</div>
+    <div class="bar"><i style="width:${Math.max(0,Math.min(100,o.pct))}%"></i></div></a>`}).join('')||'<p>没有符合条件的游戏。</p>';
+  $('pg').textContent=`${st.page+1} / ${pages}`;$('prev').disabled=st.page===0;$('next').disabled=st.page>=pages-1;
+}
+function setR(r){st.r=r;for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.r===r));apply()}
+
+for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>setR(b.dataset.r));
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,200)});
+for(const k of['sort','minpct','maxcny','good','lowonly'])$(k).addEventListener('change',apply);
+$('prev').addEventListener('click',()=>{st.page--;draw();$('list').scrollIntoView({block:'start'})});
+$('next').addEventListener('click',()=>{st.page++;draw();$('list').scrollIntoView({block:'start'})});
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  D=d;
+  const hk=d.rows.filter(r=>r[0]==='HK').length,jp=d.rows.length-hk;
+  $('meta').innerHTML=`<span>更新于 <b>${esc(d.updated)}</b></span><span>港区 <b>${hk.toLocaleString()}</b> 款在打折</span><span>日区 <b>${jp.toLocaleString()}</b> 款在打折</span>`;
+  $('fx').textContent=`汇率：1 港币 ≈ ${d.fx.HKD.toFixed(4)} 元，100 日元 ≈ ${(d.fx.JPY*100).toFixed(3)} 元${d.fx.MYR_PER_CNY?`，1 元 ≈ ${d.fx.MYR_PER_CNY.toFixed(4)} 马币`:''}（open.er-api.com）`;
+  renderPicks();
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.r===st.r));
+  apply();
+}).catch(e=>{$('picks').innerHTML='<p>数据载入失败，请刷新重试。</p>'});
+}
+</script>
+</body>
+</html>
