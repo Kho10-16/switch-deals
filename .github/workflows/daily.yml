@@ -28,6 +28,9 @@ jobs:
           python-version: "3.12"
       - run: pip install opencc-python-reimplemented
       - name: 抓取折扣
+        env:
+          SD_WORKERS: "1"
+          SD_PAUSE: "0.5"
         run: python fetch.py || (sleep 60 && python fetch.py)
       - name: 生成网页数据
         run: python build.py

@@ -34,7 +34,7 @@ def save(p, obj):
     os.replace(tmp, p)
 
 
-def get(url, tries=3):
+def get(url, tries=6):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
@@ -43,15 +43,22 @@ def get(url, tries=3):
         except Exception as e:
             if i == tries - 1:
                 raise
-            time.sleep(2 + i * 3)
+            limited = getattr(e, "code", 0) in (403, 429)
+            time.sleep((20 if limited else 3) * (i + 1))
 
 
 def hk_prices(ids):
+    time.sleep(PAUSE)
     url = "https://api.ec.nintendo.com/v1/price?country=HK&lang=zh&ids=" + ",".join(map(str, ids))
     return json.loads(get(url))["prices"]
 
 
-def batched_prices(ids, workers=4):
+PAUSE = float(os.environ.get("SD_PAUSE", "0"))
+WORKERS = int(os.environ.get("SD_WORKERS", "4"))
+
+
+def batched_prices(ids, workers=None):
+    workers = workers or WORKERS
     chunks = [ids[i:i + 50] for i in range(0, len(ids), 50)]
     out = []
     with ThreadPoolExecutor(workers) as ex:
