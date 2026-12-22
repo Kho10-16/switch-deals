@@ -1,0 +1,78 @@
+/* Canted Carousel 设计 Token —— 唯一来源是根目录 DESIGN.md，页面样式只引用这里的变量。 */
+:root {
+  color-scheme: dark;
+
+  /* 房间 */
+  --canvas: #000000;
+  --surface: #1c1c1e;
+  --raised: #2a2a2d;
+  --hairline: #ffffff1a;
+  --ghost: #ffffff0d;
+
+  /* 文字 */
+  --text: #ffffff;
+  --body: #ffffffc7;
+  --secondary: #a1a1a6;
+  --tertiary: #6c6c70;
+
+  /* 纸 */
+  --paper: #ffffff;
+  --cream: #f3eee4;
+  --ink: #0b0b0c;
+  --ink-2: #0b0b0cb3;
+  --seam-dark: #0000008c;
+  --seam-light: #ffffff8c;
+
+  /* 字体：苹果设备用系统 SF Pro / New York，其它设备用网页字体替代 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-wide: "Archivo", var(--font-sans);
+  --font-serif: ui-serif, "New York", "Newsreader", serif;
+
+  /* 字阶：font 简写 + 字距 */
+  --type-display: 700 34px/1.1 var(--font-sans);
+  --track-display: -0.8px;
+  --type-hero: 600 30px/1.15 var(--font-sans);
+  --track-hero: -0.6px;
+  --type-section: 600 21px/1.2 var(--font-sans);
+  --track-section: -0.3px;
+  --type-value: 600 24px/1.1 var(--font-sans);
+  --type-row-title: 500 16.5px/1.25 var(--font-sans);
+  --type-body: 400 16.5px/1.4 var(--font-sans);
+  --type-meta: 400 13px/1.3 var(--font-sans);
+  --type-pill: 600 17px/1 var(--font-sans);
+  --type-chip: 500 16px/1 var(--font-sans);
+  --type-eyebrow: 500 10.5px/1 var(--font-wide);
+  --track-eyebrow: 1.1px;
+  --type-index: 600 10px/1 var(--font-wide);
+  --type-caption-serif: italic 400 30px/0.95 var(--font-serif);
+  --type-tab: 500 10.5px/1 var(--font-sans);
+  --width-wide: 125%;
+
+  /* 圆角 */
+  --r-sheet: 5px;
+  --r-slice: 7px;
+  --r-thumb: 8px;
+  --r-row: 16px;
+  --r-tile: 18px;
+  --r-wall: 24px;
+  --r-panel: 26px;
+  --r-pill: 9999px;
+
+  /* 间距与尺寸 */
+  --margin: 20px;
+  --panel-pad: 14px;
+  --row-gap: 8px;
+  --grid-gap: 12px;
+  --wall-gap: 16px;
+  --slice-gap: 3px;
+  --section-gap: 30px;
+  --pill-h: 54px;
+  --pill-compact-h: 38px;
+  --chip-h: 36px;
+  --circle: 42px;
+  --tab-h: 62px;
+  --wall-w: 172px;
+  --wall-h: 268px;
+  --cant: 16deg;
+  --content: 1080px;
+}
