@@ -9,6 +9,7 @@ except ImportError:
 CC_HK = opencc.OpenCC("hk2s")
 CC_T = opencc.OpenCC("t2s")
 KANA = re.compile(r"[\u3040-\u30ff]")
+IMG = re.compile(r"^https://img-eshop\.cdn\.nintendo\.net/i/([0-9a-f]+)\.jpg$")  # 只存哈希，省体积
 from datetime import datetime, timedelta
 
 D = os.path.dirname(os.path.abspath(__file__))
@@ -112,6 +113,7 @@ def main():
             d["region"], d["id"], zh(d), d["regular"], d["sale"], d["pct"], d["cny"],
             end, d.get("publisher") or "", d.get("genre") or "", d.get("hard") or "Switch",
             1 if (d.get("is_low") and hist_days >= 14) else 0, score(d, hist_days), d.get("url") or "", d["title"],
+            IMG.sub(r"\1", d.get("img") or ""),
         ])
     rows.sort(key=lambda r: -r[12])
     if picks.get("date") != deals["updated"][:10]:
@@ -119,7 +121,7 @@ def main():
     out = {
         "updated": deals["updated"], "fx": deals["fx"], "hist_days": hist_days,
         "cols": ["region", "id", "title", "regular", "sale", "pct", "cny", "end", "publisher", "genre",
-                 "hard", "low", "score", "url", "orig"],
+                 "hard", "low", "score", "url", "orig", "img"],
         "rows": rows, "picks": picks,
     }
     os.makedirs(SITE, exist_ok=True)

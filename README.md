@@ -4,4 +4,5 @@
 
 - `fetch.py` 抓取价格（港区：价格 API + nsuid 目录；日区：search.nintendo.jp）
 - `build.py` 打推荐分、繁转简、套用 `names_zh.json` 日区译名、自动挑今日精选，输出 `site/data.json`
+- 网页样式按 `DESIGN.md`（Canted Carousel）实现，颜色、字阶、间距统一在 `site/tokens.css`
 - 手动运行：Actions → 每日更新折扣 → Run workflow

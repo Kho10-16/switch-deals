@@ -2,178 +2,263 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Switch 港日区折扣推荐</title>
 <meta name="claude:search" content="每天更新的 Nintendo Switch 港区和日区 eShop 折扣列表，价格换算成人民币并附购买推荐。可以按区域、折扣、价格筛选和搜索游戏，查看每日精选和截止日期。像一个游戏比价站或折扣追踪器。">
-<meta name="theme-color" content="#171a21">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://img-eshop.cdn.nintendo.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500..600&family=Inter:wght@400;500;600;700&family=Newsreader:ital@1&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
 <style>
-/* 视觉规范参考 komako-workshop/stringers 的 design-md/valve-steam；深色是唯一模式 */
-:root{color-scheme:dark;
---nav:#171a21;--store:#1b2838;--glow:#2a475e;--row:rgb(0 0 0/.2);--row-on:rgb(102 192 244/.14);
---panel:linear-gradient(to bottom,#233c51,#1e3346);
---ink:#c7d5e0;--mute:#9aa5ae;--sky:#66c0f4;--hi:#fff;
---off-bg:#486620;--price:#beee11;--price-bg:#344654;--was:#b0bdc7;
---buy:linear-gradient(to right,#4a7516,#395c10);--buy-ink:#e6f7cb}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--store) linear-gradient(to bottom,var(--glow),transparent) 0 0/100% 520px no-repeat;color:var(--ink);font:14px/1.5 Manrope,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;scrollbar-color:#66829a var(--nav);overflow-x:clip}
-::selection{background:var(--sky);color:var(--nav)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--text);font:var(--type-body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:clip;padding-bottom:calc(var(--tab-h) + 48px + env(safe-area-inset-bottom))}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+h1,h2,h3,p,ol{margin:0;padding:0}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.wrap{max-width:calc(var(--content) + 2*var(--margin));margin:0 auto;padding-inline:max(var(--margin),env(safe-area-inset-left)) max(var(--margin),env(safe-area-inset-right))}
+.eyebrow{font:var(--type-eyebrow);font-stretch:var(--width-wide);letter-spacing:var(--track-eyebrow);text-transform:uppercase;color:var(--secondary)}
+.num{font-variant-numeric:tabular-nums}
+.meta{font:var(--type-meta);color:var(--secondary)}
+.soon{color:var(--text);font-weight:600}
+.badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:var(--r-pill);background:var(--paper);color:var(--ink);font:600 11px/1 var(--font-sans)}
 
-header{background:var(--nav);border-bottom:1px solid rgb(0 0 0/.5)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;padding-block:18px}
-h1{font-size:22px;line-height:1.25;margin:0;font-weight:700;color:var(--hi)}
-.meta{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:13px;color:var(--mute)}
-.meta b{color:var(--ink);font-weight:500}
+/* 白色胶囊：唯一的操作样式 */
+.pill{display:flex;align-items:center;justify-content:center;width:100%;height:var(--pill-h);border:0;border-radius:var(--r-pill);background:var(--paper);color:var(--ink);font:var(--type-pill)}
+.pill.sm{position:relative;width:auto;height:var(--pill-compact-h);padding:0 18px;font-size:15px}
+.pill:active,.disc:active,a:active>.pill{opacity:.75}
+.circle{display:grid;place-items:center;width:var(--circle);height:var(--circle);border:.5px solid var(--hairline);border-radius:50%;background:var(--surface);padding:0}
+.circle:disabled{color:var(--tertiary);cursor:default}
 
-.head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:8px;margin-bottom:12px;background:linear-gradient(to right,#3b6e8c,transparent) 0 100%/100% 1px no-repeat}
-.head h2{margin:0;font-size:15px;font-weight:500;letter-spacing:1px;color:var(--hi)}
-.head p{margin:0;font-size:13px;color:var(--mute)}
+/* 开屏：倾斜卡片墙 */
+.open{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:max(calc(100svh - var(--tab-h) - 30px - env(safe-area-inset-bottom)),540px);overflow:clip}
+.wall{position:absolute;inset:0 0 auto;height:calc(100% - 262px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 48%,#0004 82%,transparent 97%);mask-image:linear-gradient(#000 48%,#0004 82%,transparent 97%)}
+.sheet{position:absolute;left:50%;top:46%;display:flex;gap:var(--wall-gap);transform:translate(-50%,-50%) rotate(var(--cant))}
+.col{display:grid;gap:var(--wall-gap);align-content:start}
+.col:nth-child(4n+1){transform:translateY(-70px)}
+.col:nth-child(4n+2){transform:translateY(50px)}
+.col:nth-child(4n+3){transform:translateY(-24px)}
+.col:nth-child(4n){transform:translateY(92px)}
+.card{position:relative;display:flex;flex-direction:column;width:var(--wall-w);height:var(--wall-h);border-radius:var(--r-wall);overflow:hidden;background:var(--paper);color:var(--ink)}
+.card img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.card.stack{padding:14px;gap:10px}.card.stack img{flex:1 1 0}
+.card.bleed .inset{position:absolute;inset:auto 26px 34px;height:96px;border:4px solid var(--paper);box-shadow:0 8px 20px #0006}
+.card.cream{background:var(--cream);padding:18px 14px 14px;justify-content:space-between;gap:14px}
+.card.cream img{height:150px;flex:none}
+.card.cream i{font:var(--type-caption-serif);font-size:38px}
+.card.black{background:var(--surface);color:var(--text);padding:16px 14px 14px;gap:14px}
+.card.black img{flex:1;border:1px solid var(--paper)}
+.copy{position:relative;width:100%}
+.copy .eyebrow{font-size:11.5px}
+.stats{display:flex;justify-content:center;margin-bottom:var(--section-gap);font:500 15px/1.3 var(--font-sans);text-align:center}
+.stats>span{padding:0 22px}.stats>span+span{border-inline-start:1px solid #ffffff40}
+.stats b{display:block;font-weight:600}
+h1{font:var(--type-hero);letter-spacing:var(--track-hero);margin:14px 0 10px}
+#summary{color:var(--body);max-width:44ch;text-wrap:pretty}
+.copy .pill{margin-top:26px}
+.alt-line{margin-top:16px;text-align:center;font-size:15px;color:var(--secondary)}
+.alt-line a{color:var(--text);text-decoration:underline;text-underline-offset:3px;padding:10px 2px}
 
-.picks{padding:28px 0 12px}
-#summary{margin:0 0 16px;color:var(--ink);max-width:70ch}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 12px;padding-bottom:18px}
-.pgrid>p{grid-column:1/-1;margin:0;padding:24px 0}
-.pick{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px 14px 42px;background:var(--panel);border-radius:3px;--mute:#b0bdc7}
-.pick:hover{background:linear-gradient(to bottom,#284860,#22405a)}
-.pick .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
-.pick .t{font-size:17px;line-height:1.35;color:var(--hi);overflow-wrap:anywhere}
-.pick .r{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.pick .alt{color:var(--sky)}
-.pick.lead{grid-column:1/-1;padding:24px 24px 48px;background:radial-gradient(ellipse 70% 160% at 85% 0,#2f5b7a,transparent),var(--panel)}
-.pick.lead:hover{background:radial-gradient(ellipse 70% 160% at 85% 0,#316080,transparent),var(--panel)}
-.pick.lead .t{font-size:clamp(24px,4vw,34px);line-height:1.2;font-weight:300;margin:4px 0}
-.pick.lead .r{font-size:14px;color:var(--ink)}
-.pick.lead .alt{color:var(--sky)}
-/* 购买条：黑底，一半悬出面板下沿 */
-.buy{position:absolute;right:12px;bottom:-18px;display:flex;gap:2px;padding:2px;background:#000;border-radius:3px}
-.go{display:flex;align-items:center;padding:0 12px;background:var(--buy);color:var(--buy-ink);border-radius:2px;font-size:14px;white-space:nowrap}
-.pick:hover .go{background:linear-gradient(to right,#517f18,#426a13);color:#fff}
+.sec{padding-top:44px;scroll-margin-top:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--circle);margin-bottom:14px}
+h2{font:var(--type-section);letter-spacing:var(--track-section)}
+.arrows{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
-/* 价签：左折扣，右原价与现价 */
-.price{display:flex;border-radius:2px;overflow:hidden;white-space:nowrap}
-.price .off{display:flex;align-items:center;justify-content:center;min-width:58px;padding:0 7px;background:var(--off-bg);color:var(--price);font-size:18px;font-weight:600}
-.price .v{flex:1;padding:4px 8px;background:var(--price-bg);text-align:end;line-height:1.3}
-.price small{display:block;font-size:12px;color:var(--was)}
-.price b{font-size:16px;font-weight:600;color:var(--price)}
-.price i{font-style:normal;font-size:13px;color:var(--ink);margin-inline-start:6px}
+/* 主推：一张封面切成三片 */
+.feature{display:block;background:var(--surface);border-radius:var(--r-panel);padding:var(--panel-pad)}
+.slices{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--slice-gap);height:150px;container-type:inline-size}
+.slices i{border-radius:var(--r-slice);background:var(--raised) var(--img) 0 50%/100cqw auto no-repeat}
+.slices i:nth-child(2){background-position-x:calc(-33.333cqw - 1px)}
+.slices i:nth-child(3){background-position-x:calc(-66.667cqw - 2px)}
+.slices .badge{position:absolute;left:10px;top:10px;height:24px;padding:0 10px;font-size:13px}
+.feature .txt{padding:14px 4px 4px}
+.feature h3{font:600 20px/1.2 var(--font-sans);letter-spacing:var(--track-section);margin-bottom:6px;overflow-wrap:anywhere}
+.feature .meta{margin-bottom:4px}
+.feature .meta.alt{color:var(--text)}
+.feature .buy{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}
+.now{font:var(--type-value);letter-spacing:-.4px}
+.now small{font:var(--type-meta);color:var(--secondary);letter-spacing:0;margin-inline-start:6px}
 
-.tag{display:inline-block;padding:2px 7px;border-radius:2px;font-size:12px;line-height:1.5;white-space:nowrap;background:rgb(102 192 244/.18);color:#7fcbf8}
-.tag.JP{background:rgb(255 255 255/.12);color:#e1e8ed}
-.soon{color:var(--hi);font-weight:500}
+/* 其余精选：一整张奶油纸，接缝用虚线 */
+.strip{margin-top:26px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad);--pad:max(var(--margin),calc((100vw - var(--content))/2));padding-inline:var(--pad);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip:focus-visible{outline-offset:-2px}
+.frames{display:flex;width:max-content;list-style:none}
+.frames li{display:flex;flex-direction:column;width:248px;scroll-snap-align:start}
+.frames .no{font:var(--type-index);font-stretch:var(--width-wide);color:var(--tertiary);text-align:center;padding-bottom:10px}
+.frames .cur .no{color:var(--text)}
+.frame{position:relative;flex:1;display:flex;flex-direction:column;padding:16px;background:var(--cream);color:var(--ink)}
+.frames li:first-child .frame{border-radius:var(--r-sheet) 0 0 var(--r-sheet)}
+.frames li:last-child .frame{border-radius:0 var(--r-sheet) var(--r-sheet) 0}
+.frames li+li .frame::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:repeating-linear-gradient(var(--seam-dark) 0 3px,var(--seam-light) 3px 7px)}
+.frame:focus-visible{outline:1px dashed var(--ink);outline-offset:-7px}
+.frame img,.frame .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b0b0c1a}
+.frame h3{font:600 16.5px/1.25 var(--font-sans);margin:12px 0 4px;overflow-wrap:anywhere}
+.frame .meta{color:var(--ink-2);margin-bottom:4px}
+.frame .meta.alt,.frame .soon{color:var(--ink);font-weight:600}
+.frame .now{margin-top:auto;padding-top:12px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.frame .now small{color:var(--ink-2);margin:0}
+.frame .badge{background:var(--ink);color:var(--paper);height:22px;margin-inline-start:auto;align-self:center;font-size:12px}
+.frame .meta:last-child{margin:4px 0 0}
+#picks>p{color:var(--secondary)}
 
-main{padding:28px 0 48px}
-.nav{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0 16px;background:linear-gradient(to right,#2b5876,#24405a);border-radius:3px}
-.seg{display:flex}
-.seg button{border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font:inherit;font-size:15px;padding:2px 20px 0;min-height:46px;cursor:pointer}
-.seg button:hover{color:var(--hi);background:rgb(255 255 255/.08)}
-.seg button[aria-pressed=true]{color:var(--hi);border-color:var(--sky);background:rgb(0 0 0/.2)}
-.seg button:focus-visible{outline-offset:-3px}
-input[type=search],select{font:inherit;font-size:16px;color:var(--ink);border:1px solid rgb(0 0 0/.4);border-radius:3px;min-height:44px}
-input[type=search]{flex:0 1 380px;min-height:36px;margin:5px;padding:0 12px;background:#1a2c3d;box-shadow:inset 0 1px 2px rgb(0 0 0/.4)}
-input[type=search]::placeholder{color:var(--mute);opacity:1}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 22px}
-select{appearance:none;padding:0 34px 0 12px;font-size:14px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2366c0f4'/%3E%3C/svg%3E") right 12px center no-repeat,var(--panel)}
-select:hover{color:var(--hi)}
-option{background:#1e3346;color:var(--ink)}
-label.ck{display:flex;align-items:center;gap:8px;min-height:44px;padding-inline:6px;cursor:pointer}
-label.ck:hover{color:var(--hi)}
-label.ck input{appearance:none;flex:none;margin:0;width:18px;height:18px;border:1px solid #6d8799;border-radius:2px;background:#16222e center/12px no-repeat;cursor:pointer}
-label.ck input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6.5l3 3 6-7' fill='none' stroke='%2366c0f4' stroke-width='2'/%3E%3C/svg%3E")}
+/* 折扣 / 说明页 */
+.page{padding-top:calc(28px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.title h2{font:var(--type-display);letter-spacing:var(--track-display)}
+.search{display:flex;align-items:center;gap:10px;height:var(--pill-h);padding:0 18px;border-radius:var(--r-pill);background:var(--surface);color:var(--secondary)}
+.search:focus-within{outline:2px solid var(--text)}
+.search input{flex:1;height:100%;border:0;background:none;color:var(--text);font:var(--type-body);outline:0;appearance:none;text-overflow:ellipsis}
+.search input::placeholder{color:var(--secondary);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:10px 8px;margin:14px 0 24px}
+.seg{display:flex;gap:8px}
+.chip{position:relative;display:inline-flex;align-items:center;height:var(--chip-h);padding:0 14px;border:0;border-radius:var(--r-pill);background-color:var(--surface);color:var(--secondary);font:var(--type-chip);white-space:nowrap;cursor:pointer}
+.chip::after{content:"";position:absolute;inset:-4px 0}
+.chip[aria-pressed=true],label.chip:has(:checked),select.chip.on{background-color:var(--paper);color:var(--ink)}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.chip:has(:focus-visible){outline:2px solid var(--text);outline-offset:3px}
+select.chip{appearance:none;padding-inline-end:32px;background-repeat:no-repeat;background-position:right 13px center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23a1a1a6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")}
+select.chip.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%230b0b0c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")}
+option{background:var(--surface);color:var(--text)}
 
-.list{display:grid;gap:2px;scroll-margin-top:12px}
-.list>p{margin:0;padding:24px 14px;background:var(--row)}
-.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto 220px;align-items:center;gap:4px 14px;padding:8px 8px 8px 12px;background:var(--row)}
-.row:hover{background:var(--row-on)}
-.row .t{font-size:15px;line-height:1.35;color:var(--hi);overflow-wrap:anywhere}
-.row:hover .t{color:var(--sky)}
-.row .o,.row .s{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
-.row .s{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
-.row .side{display:grid;grid-template-columns:88px 76px;font-size:13px;color:var(--mute)}
-.row .side .sc{color:var(--sky)}
+.list{display:grid;gap:var(--row-gap);scroll-margin-top:20px}
+.list>p{color:var(--secondary);padding:24px 0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:start;min-height:75px;padding:10px 14px 10px 10px;border-radius:var(--r-tile);background:var(--surface)}
+.row:active{background:var(--raised)}
+.thumb{width:44px;height:55px;border-radius:var(--r-thumb);background:var(--raised);overflow:hidden}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.row h3{font:var(--type-row-title);overflow-wrap:anywhere}
+.row .meta{margin-top:4px;overflow-wrap:anywhere}
+.row .facts{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}
+.row .pr{text-align:end;white-space:nowrap}
+.row .pr b{display:block;font:600 16.5px/1.25 var(--font-sans)}
+.row .pct{color:var(--text);font-weight:600;text-align:center;margin-top:6px}
+.pager{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:24px}
+.pager .chip{color:var(--text);height:44px;padding:0 20px}
+.pager .chip:disabled{opacity:.4;cursor:default}
 
-.pager{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:20px;color:var(--mute)}
-.pager button{font:inherit;min-height:44px;padding:0 20px;border-radius:2px;border:1px solid rgb(255 255 255/.3);background:none;color:var(--ink);cursor:pointer}
-.pager button:hover:enabled{border-color:var(--hi);color:var(--hi)}
-.pager button:disabled{opacity:.35;cursor:default}
-footer{background:var(--nav);padding:24px 0 32px;color:var(--mute);font-size:13px}
-footer p{margin:0 0 10px;max-width:90ch}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gap);margin-bottom:var(--section-gap)}
+.tile{background:var(--surface);border-radius:var(--r-tile);padding:16px}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile b{display:block;font:var(--type-value);margin:12px 0 6px}
+.notes{display:grid;gap:22px;max-width:68ch}
+.notes h3{font:var(--type-row-title);font-weight:600;margin-bottom:6px}
+.notes p{font-size:15px;line-height:1.5;color:var(--body)}
 
-@media(max-width:860px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pick:last-child:nth-child(even){grid-column:1/-1}}
-@media(max-width:760px){
-.row{grid-template-columns:auto minmax(0,1fr) auto;padding:10px;gap:8px 10px}
-.row>.tag{align-self:start;margin-top:1px}
-.row .m{grid-column:2/-1}
-.row .side{grid-column:1/3;grid-template-columns:auto;gap:0;font-size:12px}
-input[type=search]{flex:1 1 100%}
-.seg{flex:1 1 100%}.seg button{flex:1}
+/* 底部导航 */
+/* 灰色列表滚到同色导航条后面时，用黑色渐隐隔开；奶油纸页不需要 */
+.page::after{content:"";position:fixed;z-index:4;inset:auto 0 0;height:calc(var(--tab-h) + 44px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--canvas) 60%);pointer-events:none}
+.tabs{position:fixed;z-index:5;inset:auto 0 calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;padding:0 var(--margin);pointer-events:none}
+.tabs nav{flex:0 1 330px;display:flex;height:var(--tab-h);border:.5px solid var(--hairline);border-radius:var(--r-pill);background:var(--surface);padding:0 10px;pointer-events:auto}
+.tabs nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:var(--r-pill);font:var(--type-tab);color:var(--secondary)}
+.tabs nav a:focus-visible{outline-offset:-4px}
+.tabs svg{color:var(--tertiary)}
+.tabs [aria-current]{color:var(--text)}.tabs [aria-current] svg{color:var(--text)}
+.disc{display:grid;place-items:center;flex:none;width:var(--tab-h);height:var(--tab-h);border:0;border-radius:50%;background:var(--paper);pointer-events:auto}
+.tabs .disc svg{color:var(--ink)}
+
+@media(hover:hover){
+.row:hover,.chip:not([aria-pressed=true],label:has(:checked),.on,:disabled):hover,.circle:not(:disabled):hover{background-color:var(--raised)}
+.feature:hover,.tabs nav a:hover{color:var(--text)}
+.feature:hover{background:var(--raised)}
 }
-@media(max-width:600px){
-.pgrid{grid-template-columns:minmax(0,1fr)}
-.pick.lead{padding:18px 14px 44px}
-.ctl{display:grid;grid-template-columns:1fr 1fr}
-.ctl select{width:100%}
-.ctl #sort{grid-column:1/-1}
+@media(min-width:760px){
+.copy .pill,.alt-line{max-width:362px}
+.stats{justify-content:flex-start}.stats>span:first-child{padding-inline-start:0}
+.feature{display:grid;grid-template-columns:1.5fr 1fr;gap:22px}
+.slices{height:auto;aspect-ratio:2.2}
+.feature .txt{display:flex;flex-direction:column;padding:8px 8px 4px 0}
+.feature .buy{margin-top:auto;padding-top:14px}
+.list{grid-template-columns:1fr 1fr}
+.tiles{grid-template-columns:repeat(3,1fr)}.tile:last-child:nth-child(odd){grid-column:auto}
 }
+@media(prefers-reduced-motion:no-preference){.strip{scroll-behavior:smooth}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Switch 港区 · 日区 折扣推荐</h1>
-  <div class="meta" id="meta"></div>
-</div></header>
-
-<section class="picks"><div class="wrap">
-  <div class="head"><h2>今日精选</h2></div>
-  <p id="summary">每天自动抓取港区和日区 eShop 的打折游戏，换算成人民币，并挑出值得买的。</p>
-  <div class="pgrid" id="picks"><p>正在载入数据…</p></div>
-</div></section>
-
-<main><div class="wrap">
-  <div class="head"><h2>全部折扣</h2><p id="count" role="status"></p></div>
-  <div class="nav">
-    <div class="seg" role="group" aria-label="区域">
-      <button id="r-all" data-r="" aria-pressed="true">全部</button>
-      <button id="r-hk" data-r="HK" aria-pressed="false">港区</button>
-      <button id="r-jp" data-r="JP" aria-pressed="false">日区</button>
+<main>
+<div id="v-today">
+  <section class="open">
+    <div class="wall" aria-hidden="true"><div class="sheet" id="wall"></div></div>
+    <div class="wrap copy">
+      <div class="stats num" id="stats"></div>
+      <p class="eyebrow num" id="updated">Nintendo eShop</p>
+      <h1>Switch 港区 · 日区<br>折扣推荐</h1>
+      <p id="summary">每天自动抓取港区和日区 eShop 的打折游戏，换算成人民币，并挑出值得买的。</p>
+      <button class="pill" id="go-picks">看今日精选</button>
+      <p class="alt-line">想自己挑？<a href="#deals">浏览全部折扣</a></p>
     </div>
-    <input type="search" id="q" placeholder="搜索游戏名或厂商（简体 / 原名都可以）" aria-label="搜索">
-  </div>
-  <div class="ctl">
-    <select id="sort" aria-label="排序">
+  </section>
+  <section class="sec" id="picks-sec" aria-labelledby="h-picks">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="h-picks">今日精选</h2></div>
+      <div id="picks"><p>正在载入数据…</p></div>
+    </div>
+    <div class="strip" id="strip" tabindex="0" role="group" aria-label="其余精选，可横向滑动" hidden><ol class="frames" id="frames"></ol></div>
+    <div class="wrap"><div class="arrows" id="arrows" hidden><button class="circle" id="s-prev" aria-label="上一格"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="circle" id="s-next" aria-label="下一格"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+  </section>
+</div>
+
+<section id="v-deals" class="page wrap" aria-labelledby="h-deals" hidden>
+  <div class="title"><h2 id="h-deals">全部折扣</h2><p class="meta num" id="count" role="status"></p></div>
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="q" placeholder="搜索游戏名或厂商（简体 / 原名）" aria-label="搜索游戏名或厂商，简体或原名都可以" enterkeyhint="search"></label>
+  <div class="chips">
+    <div class="seg" role="group" aria-label="区域">
+      <button class="chip" id="r-all" data-r="" aria-pressed="true">全部</button>
+      <button class="chip" id="r-hk" data-r="HK" aria-pressed="false">港区</button>
+      <button class="chip" id="r-jp" data-r="JP" aria-pressed="false">日区</button>
+    </div>
+    <select class="chip" id="sort" aria-label="排序">
       <option value="score">按推荐分</option>
       <option value="pct">按折扣力度</option>
       <option value="cny">按价格从低到高</option>
       <option value="end">按截止日期</option>
     </select>
-    <select id="minpct" aria-label="最低折扣">
+    <select class="chip" id="minpct" aria-label="最低折扣">
       <option value="0">任意折扣</option>
       <option value="50">5 折以下</option>
       <option value="70">3 折以下</option>
       <option value="90">1 折以下</option>
     </select>
-    <select id="maxcny" aria-label="最高价格">
-      <option value="0">任意价格（人民币）</option>
+    <select class="chip" id="maxcny" aria-label="最高价格（人民币）">
+      <option value="0">任意价格</option>
       <option value="20">20 元以内</option>
       <option value="50">50 元以内</option>
       <option value="100">100 元以内</option>
       <option value="200">200 元以内</option>
     </select>
-    <label class="ck"><input type="checkbox" id="good" checked> 只看推荐分 ≥ 60</label>
-    <label class="ck"><input type="checkbox" id="lowonly"> 只看史低</label>
+    <label class="chip"><input type="checkbox" id="good" checked>推荐分 ≥ 60</label>
+    <label class="chip"><input type="checkbox" id="lowonly">只看史低</label>
   </div>
   <div class="list" id="list"></div>
-  <div class="pager"><button id="prev">上一页</button><span id="pg"></span><button id="next">下一页</button></div>
-</div></main>
+  <div class="pager" id="pager"><button class="chip" id="prev">上一页</button><span class="num" id="pg"></span><button class="chip" id="next">下一页</button></div>
+</section>
 
-<footer><div class="wrap">
-  <p>推荐分 = 折扣力度 + 原价档位 + 知名厂商 + 史低加成（满 14 天历史后生效），用来过滤低价小品，不代表游戏评分。价格为当天抓取，以 eShop 实际显示为准；人民币按当日汇率换算，不含港区/日区点卡溢价。游戏名已统一转为简体中文：港区由繁体自动转换，日区部分游戏为人工翻译，其余显示原名。今日精选由规则自动挑选。日区版本未必带中文，购买前请在商店页确认语言。</p>
-  <p id="fx"></p>
-</div></footer>
+<section id="v-about" class="page wrap" aria-labelledby="h-about" hidden>
+  <div class="title"><h2 id="h-about">说明</h2></div>
+  <div class="tiles num" id="fx"></div>
+  <div class="notes">
+    <div><h3>推荐分</h3><p>推荐分 = 折扣力度 + 原价档位 + 知名厂商 + 史低加成（满 14 天历史后生效），用来过滤低价小品，不代表游戏评分。今日精选由规则自动挑选。</p></div>
+    <div><h3>价格</h3><p>价格为当天抓取，以 eShop 实际显示为准；人民币按当日汇率换算（open.er-api.com），不含港区/日区点卡溢价。</p></div>
+    <div><h3>游戏名和语言</h3><p>游戏名已统一转为简体中文：港区由繁体自动转换，日区部分游戏为人工翻译，其余显示原名。日区版本未必带中文，购买前请在商店页确认语言。</p></div>
+  </div>
+</section>
+</main>
+
+<div class="tabs">
+  <nav aria-label="主导航">
+    <a href="#today" data-v="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="12" height="16" rx="2.5"/><path d="M4 7v10"/></svg>今日</a>
+    <a href="#deals" data-v="deals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 3.5H5A1.5 1.5 0 0 0 3.500 5v7.600a2 2 0 0 0 .6 1.400l6.900 6.900a2 2 0 0 0 2.800 0l7.100-7.100a2 2 0 0 0 0-2.800L14 4.100a2 2 0 0 0-1.400-.6z"/><path d="M8.200 8.200h.01"/></svg>折扣</a>
+    <a href="#about" data-v="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg>说明</a>
+  </nav>
+  <button class="disc" id="find" aria-label="搜索游戏"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+</div>
 
 <script>
 {
@@ -184,56 +269,124 @@ let D=null,R=[],st={r:'',page:0};
 try{const s=JSON.parse(localStorage.getItem('sd-filters')||'{}');if(s.r!=null)st.r=s.r;for(const k of['q','sort','minpct','maxcny'])if(s[k]!=null)$(k).value=s[k];for(const k of['good','lowonly'])if(s[k]!=null)$(k).checked=s[k]}catch(e){}
 const saveF=()=>{try{localStorage.setItem('sd-filters',JSON.stringify({r:st.r,q:$('q').value,sort:$('sort').value,minpct:$('minpct').value,maxcny:$('maxcny').value,good:$('good').checked,lowonly:$('lowonly').checked}))}catch(e){}};
 const money=(cur,v)=>cur==='HK'?'HK$'+v:v.toLocaleString()+' 円';
-const daysLeft=e=>{if(!e)return '';const t=new Date(e+'T23:59:59+08:00'),n=Math.ceil((t-Date.now())/864e5);return n<=0?'今天结束':n<=3?`<span class="soon">剩 ${n} 天</span>`:`至 ${e.slice(5).replace('-','/')}`};
+const daysLeft=e=>{if(!e)return '';const t=new Date(e+'T23:59:59+08:00'),n=Math.ceil((t-Date.now())/864e5);return n<=0?'<span class="soon">今天结束</span>':n<=3?`<span class="soon">剩 ${n} 天</span>`:`至 ${e.slice(5).replace('-','/')}`};
 const rm=v=>D.fx.MYR_PER_CNY?'RM'+(v*D.fx.MYR_PER_CNY).toFixed(2):'';
-const priceTag=o=>`<div class="price"><span class="off">-${o.pct}%</span><div class="v"><small><s>${esc(money(o.region,o.regular))}</s> ${esc(money(o.region,o.sale))}</small><b>¥${o.cny}</b><i>${rm(o.cny)}</i></div></div>`;
+const reg=r=>r==='HK'?'港区':'日区';
+const was=o=>`<s>${esc(money(o.region,o.regular))}</s> ${esc(money(o.region,o.sale))}`;
+const orig=o=>o.orig&&o.orig!==o.title?`<p class="meta">${esc(o.orig)}</p>`:'';
 function obj(r){const o={};D.cols.forEach((c,i)=>o[c]=r[i]);return o}
+
+/* 封面：图床只提供 160×90、320×180、560×316 三档缩略图 */
+const SIZE={s:'w=160&h=90',m:'w=320&h=180',l:'w=560&h=316'};
+const src=(h,z)=>/^[0-9a-f]+$/.test(h||'')?`https://img-eshop.cdn.nintendo.net/i/${h}.jpg?${SIZE[z]}`:h||'';
+const pic=(h,z,attr='')=>h?`<img src="${esc(src(h,z))}" alt="" ${attr} onerror="this.style.visibility='hidden'">`:'';
+
+/* 卡片墙：四种版式轮流，列数随屏宽增加（手机 5 列） */
+let pool=[],wallKey='';
+function renderWall(){
+  if(!pool.length)return;
+  const cols=Math.max(5,Math.ceil(innerWidth/188)+4),rows=innerWidth>1100?5:4,key=cols+'x'+rows;
+  if(key===wallKey)return;wallKey=key;
+  let n=0;const next=()=>pool[n++%pool.length];
+  const mid=cols>>1;
+  const kinds=[
+    ()=>`<div class="card bleed">${pic(next().img,'l')}<div class="inset">${pic(next().img,'m')}</div></div>`,
+    ()=>`<div class="card stack">${pic(next().img,'m')}${pic(next().img,'m')}</div>`,
+    ()=>{const o=next();return `<div class="card cream"><i>-${o.pct}%</i>${pic(o.img,'m')}</div>`},
+    ()=>{const i=n%pool.length+1;return `<div class="card black"><span class="eyebrow">No. ${String(i).padStart(2,'0')}</span>${pic(next().img,'l')}</div>`},
+    ()=>`<div class="card">${pic(next().img,'l')}</div>`];
+  /* 从中间列往外排，今日精选的封面落在最显眼的位置 */
+  const order=[...Array(cols).keys()].sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid)),out=[];
+  for(const c of order)out[c]=`<div class="col">${Array.from({length:rows},(_,r)=>kinds[(c*2+r+1)%kinds.length]()).join('')}</div>`;
+  $('wall').innerHTML=out.join('');
+}
 
 function renderPicks(){
   const p=D.picks||{},idx=new Map(D.rows.map(r=>[r[0]+':'+r[1],r]));
   if(p.summary)$('summary').textContent=p.summary;
-  const html=(p.items||[]).filter(it=>idx.has(it.region+':'+it.id)).map((it,i)=>{const o=obj(idx.get(it.region+':'+it.id));
-    return `<a class="pick${i?'':' lead'}" href="${esc(o.url)}"><div class="k"><span class="tag ${esc(o.region)}">${o.region==='HK'?'港区':'日区'}</span><span>${daysLeft(o.end)}</span></div>
-    <div class="t">${esc(o.title)}</div>${o.orig&&o.orig!==o.title?`<div class="r">${esc(o.orig)}</div>`:''}
-    <div class="r">${esc(it.reason)}</div>${it.alt?`<div class="r alt">${esc(it.alt)}</div>`:''}
-    <div class="buy">${priceTag(o)}<span class="go">去商店</span></div></a>`}).join('');
-  $('picks').innerHTML=html||'<p>今天还没有精选。</p>';
+  const items=(p.items||[]).filter(it=>idx.has(it.region+':'+it.id)).map(it=>({it,o:obj(idx.get(it.region+':'+it.id))}));
+  const seen=new Set();
+  pool=[...items.map(x=>x.o),...D.rows.slice(0,150).map(obj)].filter(o=>o.img&&!seen.has(o.img)&&!seen.has(o.title)&&seen.add(o.img)&&seen.add(o.title)).slice(0,60);
+  renderWall();
+  if(!items.length){$('picks').innerHTML='<p>今天还没有精选。</p>';return}
+  const note=({it,o})=>`${orig(o)}<p class="meta">${esc(it.reason)}</p>${it.alt?`<p class="meta alt">${esc(it.alt)}</p>`:''}`;
+  const [f,...rest]=items,o=f.o;
+  $('picks').innerHTML=`<a class="feature" href="${esc(o.url)}"><div class="slices" style="--img:url('${esc(src(o.img,'l'))}')"><i></i><i></i><i></i><span class="badge num">-${o.pct}%</span></div>
+    <div class="txt"><h3>${esc(o.title)}</h3><p class="meta">${reg(o.region)} · ${daysLeft(o.end)}</p>${note(f)}
+    <div class="buy"><div class="num"><p class="now">¥${o.cny}<small>${rm(o.cny)}</small></p><p class="meta">${was(o)}</p></div><span class="pill sm">去商店</span></div></div></a>`;
+  $('frames').innerHTML=rest.map((x,i)=>{const o=x.o;
+    return `<li class="${i?'':'cur'}"><span class="no" aria-hidden="true">${String(i+2).padStart(2,'0')}</span><a class="frame" href="${esc(o.url)}">${pic(o.img,'l','loading="lazy" width="216" height="122"')||'<span class="ph"></span>'}
+    <h3>${esc(o.title)}</h3><p class="meta">${reg(o.region)} · ${daysLeft(o.end)}</p>${note(x)}
+    <div class="now num">¥${o.cny}<small>${rm(o.cny)}</small><span class="badge">-${o.pct}%</span></div><p class="meta num">${was(o)}</p></a></li>`}).join('');
+  $('strip').hidden=$('arrows').hidden=!rest.length;syncStrip();
 }
+
+/* 纸带：当前格的编号变亮，箭头按格移动 */
+const step=()=>$('frames').firstElementChild?.offsetWidth||248;
+function syncStrip(){
+  const s=$('strip'),li=$('frames').children;if(!li.length)return;
+  const max=s.scrollWidth-s.clientWidth,i=Math.min(li.length-1,Math.round(s.scrollLeft/step()));
+  for(let k=0;k<li.length;k++)li[k].classList.toggle('cur',k===i);
+  const a=document.activeElement,p=$('s-prev'),n=$('s-next');
+  p.disabled=s.scrollLeft<=2;n.disabled=s.scrollLeft>=max-2;
+  if(a===p&&p.disabled)n.focus();else if(a===n&&n.disabled)p.focus();
+}
+let raf=0;$('strip').addEventListener('scroll',()=>{raf||=requestAnimationFrame(()=>{raf=0;syncStrip()})},{passive:true});
+$('s-prev').addEventListener('click',()=>$('strip').scrollBy({left:-step()}));
+$('s-next').addEventListener('click',()=>$('strip').scrollBy({left:step()}));
 
 function apply(){
   const q=$('q').value.trim().toLowerCase(),mp=+$('minpct').value,mc=+$('maxcny').value,g=$('good').checked,lo=$('lowonly').checked,s=$('sort').value;
   R=D.rows.filter(r=>(!st.r||r[0]===st.r)&&r[5]>=mp&&(!mc||r[6]<=mc)&&(!g||r[12]>=60)&&(!lo||r[11])&&(!q||(r[2]+' '+r[14]+' '+r[8]).toLowerCase().includes(q)));
   const k={score:(a,b)=>b[12]-a[12],pct:(a,b)=>b[5]-a[5]||b[12]-a[12],cny:(a,b)=>a[6]-b[6],end:(a,b)=>(a[7]||'9').localeCompare(b[7]||'9')}[s];
-  R.sort(k);st.page=0;saveF();draw();
+  R.sort(k);st.page=0;saveF();
+  for(const i of['sort','minpct','maxcny'])$(i).classList.toggle('on',$(i).selectedIndex>0);
+  draw();
 }
 function draw(){
   const n=R.length,pages=Math.max(1,Math.ceil(n/PER));st.page=Math.min(st.page,pages-1);
   $('count').textContent=`共 ${n.toLocaleString()} 款`;
   $('list').innerHTML=R.slice(st.page*PER,st.page*PER+PER).map(r=>{const o=obj(r);
-    return `<a class="row" href="${esc(o.url)}"><span class="tag ${esc(o.region)}">${o.region==='HK'?'港':'日'}</span>
-    <div class="m"><div class="t">${esc(o.title)}</div>${o.orig&&o.orig!==o.title?`<div class="o">${esc(o.orig)}</div>`:''}
-    <div class="s"><span>${esc(o.publisher)}</span>${o.hard==='Switch 2'?'<span class="tag JP">Switch 2</span>':''}${o.low?'<span class="tag">史低</span>':''}</div></div>
-    <div class="side"><span>${daysLeft(o.end)}</span><span class="sc">推荐分 ${o.score}</span></div>
-    ${priceTag(o)}</a>`}).join('')||'<p>没有符合条件的游戏。</p>';
-  $('pg').textContent=`${st.page+1} / ${pages}`;$('prev').disabled=st.page===0;$('next').disabled=st.page>=pages-1;
+    return `<a class="row" href="${esc(o.url)}"><div class="lead"><div class="thumb">${pic(o.img,'m',`loading="lazy" width="44" height="55"`)}</div><p class="meta pct num">-${o.pct}%</p></div>
+    <div><h3>${esc(o.title)}</h3>${orig(o)}${o.publisher?`<p class="meta">${esc(o.publisher)}</p>`:''}
+    <p class="meta facts num"><span>${reg(o.region)}</span><span>${daysLeft(o.end)}</span><span>推荐分 ${o.score}</span>${o.hard==='Switch 2'?'<span>Switch 2</span>':''}${o.low?'<span class="badge">史低</span>':''}</p></div>
+    <div class="pr num"><b>¥${o.cny}</b><p class="meta">${rm(o.cny)}</p><p class="meta">${esc(money(o.region,o.sale))}</p><p class="meta"><s>${esc(money(o.region,o.regular))}</s></p></div></a>`}).join('')||'<p>没有符合条件的游戏。</p>';
+  $('pg').textContent=`${st.page+1} / ${pages}`;$('prev').disabled=st.page===0;$('next').disabled=st.page>=pages-1;$('pager').hidden=pages<2;
 }
-function setR(r){st.r=r;for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.r===r));apply()}
+const segs=document.querySelectorAll('.seg button');
+const markR=()=>{for(const b of segs)b.setAttribute('aria-pressed',String(b.dataset.r===st.r))};
+for(const b of segs)b.addEventListener('click',()=>{st.r=b.dataset.r;markR();if(D)apply()});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>D&&apply(),200)});
+for(const k of['sort','minpct','maxcny','good','lowonly'])$(k).addEventListener('change',()=>D&&apply());
+const turn=d=>{st.page+=d;draw();$('list').scrollIntoView({block:'start'})};
+$('prev').addEventListener('click',()=>turn(-1));$('next').addEventListener('click',()=>turn(1));
 
-for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>setR(b.dataset.r));
-let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,200)});
-for(const k of['sort','minpct','maxcny','good','lowonly'])$(k).addEventListener('change',apply);
-$('prev').addEventListener('click',()=>{st.page--;draw();$('list').scrollIntoView({block:'start'})});
-$('next').addEventListener('click',()=>{st.page++;draw();$('list').scrollIntoView({block:'start'})});
+/* 三个页签用地址栏 # 切换，返回键可用，各自记住滚动位置 */
+const VIEWS=['today','deals','about'],pos={};let view='today';
+history.scrollRestoration='manual';
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'today';
+  if(v!==view){view=v;
+    for(const k of VIEWS)$('v-'+k).hidden=k!==v;
+    for(const a of document.querySelectorAll('.tabs nav a'))a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+    scrollTo(0,pos[v]||0);if(v==='today')syncStrip()}
+}
+addEventListener('scroll',()=>{pos[view]=scrollY},{passive:true});
+addEventListener('hashchange',route);route();
+for(const a of document.querySelectorAll('.tabs nav a'))a.addEventListener('click',()=>{if(a.dataset.v===view)scrollTo(0,0)});
+$('find').addEventListener('click',()=>{if(view!=='deals'){history.pushState(null,'','#deals');route()}scrollTo(0,0);$('q').focus()});
+$('go-picks').addEventListener('click',()=>$('picks-sec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{renderWall();syncStrip()},150)});
 
 fetch('data.json').then(r=>r.json()).then(d=>{
   D=d;
   const hk=d.rows.filter(r=>r[0]==='HK').length,jp=d.rows.length-hk;
-  $('meta').innerHTML=`<span>更新于 <b>${esc(d.updated)}</b></span><span>港区 <b>${hk.toLocaleString()}</b> 款在打折</span><span>日区 <b>${jp.toLocaleString()}</b> 款在打折</span>`;
-  $('fx').textContent=`汇率：1 港币 ≈ ${d.fx.HKD.toFixed(4)} 元，100 日元 ≈ ${(d.fx.JPY*100).toFixed(3)} 元${d.fx.MYR_PER_CNY?`，1 元 ≈ ${d.fx.MYR_PER_CNY.toFixed(4)} 马币`:''}（open.er-api.com）`;
-  renderPicks();
-  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',String(b.dataset.r===st.r));
-  apply();
-}).catch(e=>{$('picks').innerHTML='<p>数据载入失败，请刷新重试。</p>'});
+  $('stats').innerHTML=`<span><b>${hk.toLocaleString()} 款</b>港区在打折</span><span><b>${jp.toLocaleString()} 款</b>日区在打折</span>`;
+  $('updated').textContent='更新于 '+d.updated;
+  const tile=(k,v,t)=>`<div class="tile"><p class="eyebrow">${k}</p><b>${v}</b><p class="meta">${t}</p></div>`;
+  $('fx').innerHTML=tile('HKD → CNY',d.fx.HKD.toFixed(4),'1 港币 ≈ 人民币元')+tile('JPY → CNY',(d.fx.JPY*100).toFixed(3),'100 日元 ≈ 人民币元')+(d.fx.MYR_PER_CNY?tile('CNY → MYR',d.fx.MYR_PER_CNY.toFixed(4),'1 元 ≈ 马币'):'');
+  renderPicks();markR();apply();
+}).catch(e=>{console.error(e);$('picks').innerHTML=$('list').innerHTML='<p>数据载入失败，请刷新重试。</p>';$('pager').hidden=true});
 }
 </script>
 </body>
