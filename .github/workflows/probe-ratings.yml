@@ -1,0 +1,17 @@
+name: 试跑评分网站访问
+
+on:
+  push:
+    branches: [claude/quirky-pascal-gexjty]
+    paths: [scripts/probe_ratings.py, .github/workflows/probe-ratings.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe_ratings.py
