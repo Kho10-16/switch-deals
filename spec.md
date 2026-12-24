@@ -27,14 +27,13 @@ fetch.py → deals.json → ratings.py → ratings.json → build.py → site/da
 | 用途 | 地址 |
 |---|---|
 | 搜索 | `store.steampowered.com/api/storesearch/?term=…&l=…&cc=…`（港区 `tchinese`/`HK`，日区 `japanese`/`JP`） |
-| 英文名、类型 | `store.steampowered.com/api/appdetails?appids=…&l=english` |
-| 好评率 | `store.steampowered.com/app/<id>/` 页面 |
+| 英文名、好评率、发行商 | `store.steampowered.com/app/<id>/?l=english` 页面（一次请求取全） |
 
 - 旧接口 `/appreviews/<id>?json=1` 实测 302 跳到首页，不能用。
 - 好评率取自页面中 `data-featuretarget="appreviews"` 元素的 `data-props` JSON：优先 `summary_options.summaryGlobalNoOutliers`，没有则用 `summaryDisplayed`。分数 = `nReviewsPositive / nReviews × 100`。（D1）
 - 页面上直接显示的好评率可能只统计当前语言，不要用。
 - 请求带年龄确认 cookie：`birthtime=0; lastagecheckage=1-0-1990; wants_mature_content=1`。
-- 只接受 `type == "game"`，排除 Demo 和 DLC。
+- 排除 DLC、原声、Demo：看页面上的 `game_area_dlc_bubble` / `game_area_soundtrack_bubble` 标记和标题关键词。页面 JSON 里的 `app_type` 对 DLC 也是 0，不能用。
 
 ### Metacritic
 
@@ -48,9 +47,10 @@ fetch.py → deals.json → ratings.py → ratings.json → build.py → site/da
 
 1. 查 `ratings_override.json`，有记录就直接采用。
 2. 清理标题：去掉 ™®©、`Nintendo Switch (2) Edition`、豪华版/完全版等后缀；拆出括号里的英文名。
-3. 用清理后的标题搜 Steam，归一化（小写、去标点空格）后相似度 ≥ 0.9 才采用。标题中的数字（含罗马数字、全角数字）必须一致，防止配到续作。
-4. 用英文名生成 Metacritic slug。英文名依次取自标题本身、括号、Steam `appdetails`。
-5. 核对 Metacritic 页面标题与英文名，规则同第 3 步。
+3. 用清理后的标题搜 Steam，归一化（小写、去标点空格）后必须相同，或相似度 ≥ 0.9 且长度 ≥ 10、互不为前缀，才采用。标题中的数字（含罗马数字、全角数字）必须一致，防止配到续作。
+4. 用英文名生成 Metacritic slug。英文名依次取自标题本身、括号、Steam 页面。
+5. 核对 Metacritic 页面标题与英文名，规则同第 3 步，并要求平台列表里有 Switch 或发行商对得上。网址写法依次尝试去掉 `&`、`&` 换成 `and`、保留 ` -X-` 的连字符。
+6. 从中外混排标题里截出的片段（如“正義英雄 Capes”里的 Capes）不可靠，发行商也对得上才采用。
 
 DLC、季票、升级包、服装包不匹配，按暂无评分处理。同一款游戏的港日区条目各自匹配，相同 appid 或 slug 在一次运行内只请求一次。
 
@@ -70,14 +70,13 @@ DLC、季票、升级包、服装包不匹配，按暂无评分处理。同一�
 ```json
 {
   "HK:70010000000000": {
-    "steam": {"id": 504230, "score": 97.4, "n": 136057, "level": 9},
-    "mc": {"slug": "celeste", "score": 92, "n": 37},
-    "checked": "2026-12-23"
+    "steam": {"id": 504230, "name": "Celeste", "score": 97.4, "n": 136057, "level": 9, "checked": "2026-12-23"},
+    "mc": {"slug": "celeste", "score": 92, "n": 37, "checked": "2026-12-23"}
   }
 }
 ```
 
-缓存保存原始结果，评测数门槛在 `build.py` 里判断，改门槛不用重抓。
+两个来源各记查询日期，没匹配到的只有 `checked`。缓存保存原始结果，评测数门槛在 `build.py` 里判断，改门槛不用重抓。
 
 | 情况 | 重查间隔 |
 |---|---|
@@ -90,7 +89,7 @@ DLC、季票、升级包、服装包不匹配，按暂无评分处理。同一�
 - **时间上限：** 环境变量 `SD_RATING_MINUTES`，默认 15 分钟，到点保存并正常退出。
 - **熔断：** 同一网站连续失败 10 次，本次不再请求该网站。
 - **解析失效检测：** 每次先查固定样本 Celeste。能打开但解析不到分数时，输出 GitHub Actions `::warning::`，跳过该来源且不覆盖缓存。
-- **首次回填：** 手动运行时可调大时间上限，分几次补齐；未查到的先显示“暂无评分”。
+- **首次回填：** 实测每款约 2.6 秒。待查约 1 万款，全部补齐约 7–8 小时；其中现有推荐分 ≥ 40 的约 4500 款，约 3–4 小时，会优先查。只靠每天 15 分钟（约 340 款）要一个月左右，所以上线时要手动跑几次长任务。未查到的先显示“暂无评分”。
 
 ## 5. 推荐分
 
@@ -173,7 +172,7 @@ def final(d):
 ## 10. 实施顺序
 
 1. ~~在 GitHub Actions 上试跑，确认两个网站不拦截机房 IP。~~ 已通过（2026-12-23，[运行记录](https://github.com/Kho10-16/switch-deals/actions/runs/51286323744)）：每个网站间隔 1 秒，Metacritic 41 次、Steam 28 次请求，没有 403 或 429。大批量回填时是否限流仍待观察。
-2. 完成 `ratings.py`，抽样核对准确率，并测出两个来源合计的覆盖率。
+2. ~~完成 `ratings.py`，抽样核对准确率，并测出两个来源合计的覆盖率。~~ 已完成（2026-12-24），结果见 requirement.md 的“已知限制”。
 3. 修改 `build.py`，对比新旧推荐分前 50 名。
 4. 修改网页和说明。
 5. 接入每日任务，执行首次回填。
