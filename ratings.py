@@ -430,7 +430,7 @@ def run(deals, cache, override, today, look, deadline, rank, workers=4, checkpoi
 
 
 def main():
-    from build import score
+    from build import deal_score
     deals = json.load(open(DEALS, encoding="utf-8"))["deals"]
     cache, override = load(CACHE, {}), load(OVERRIDE, {})
     today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
@@ -438,7 +438,7 @@ def main():
     look = Lookup()
     self_check(look)
     try:
-        done, total = run(deals, cache, override, today, look, deadline, lambda d: score(d, 0), checkpoint=save)
+        done, total = run(deals, cache, override, today, look, deadline, lambda d: deal_score(d, 0), checkpoint=save)
     finally:
         save(cache)
     has = lambda s: sum((r.get(s) or {}).get("score") is not None for r in cache.values())
