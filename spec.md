@@ -150,14 +150,14 @@ def final(d):
 ```yaml
 - name: 更新网上评分
   continue-on-error: true
-  timeout-minutes: 20
   env:
-    SD_RATING_MINUTES: "15"
-  run: python ratings.py
+    SD_RATING_MINUTES: ${{ inputs.rating_minutes || '15' }}
+  run: python -u ratings.py
 ```
 
-- `git add` 加上 `ratings.json`；首次提交前确保文件存在。
-- job 的 `timeout-minutes` 从 40 调到 60。
+- 手动运行时可选 15 / 60 / 150 / 300 分钟，用于补齐积压；时间上限由脚本自己控制。
+- `git add` 加上 `ratings.json`；推送前先 `git pull --rebase`，避免长任务期间有新提交而推送失败。
+- job 的 `timeout-minutes`：定时运行 60，手动运行 360（GitHub 上限）。
 - `ratings.json` 采用先写临时文件再替换的方式保存，避免中断后损坏。
 - `build.py` 在缓存缺失或损坏时按全部无评分继续。
 
@@ -175,4 +175,4 @@ def final(d):
 2. ~~完成 `ratings.py`，抽样核对准确率，并测出两个来源合计的覆盖率。~~ 已完成（2026-12-24），结果见 requirement.md 的“已知限制”。
 3. ~~修改 `build.py`，对比新旧推荐分前 50 名。~~ 已完成（2026-12-24）。港日区匹配到同一个评分页的算同一款，精选只留一个并显示另一区价格。
 4. ~~修改网页和说明。~~ 已完成（2026-12-24）。
-5. 接入每日任务，执行首次回填。
+5. 接入每日任务（已写好，合并到 `main` 后生效），然后执行首次回填。

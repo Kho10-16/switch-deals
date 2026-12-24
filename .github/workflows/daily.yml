@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "47 0 * * *"   # 每天 08:47（UTC+8）
   workflow_dispatch:
+    inputs:
+      rating_minutes:
+        description: 查网上评分的时间上限（分钟）；补齐积压时选长一点
+        type: choice
+        options: ["15", "60", "150", "300"]
+        default: "15"
 
 permissions:
   contents: write
@@ -17,7 +23,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: ${{ github.event_name == 'schedule' && 60 || 360 }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -32,14 +38,20 @@ jobs:
           SD_WORKERS: "1"
           SD_PAUSE: "0.5"
         run: python fetch.py || (sleep 60 && python fetch.py)
+      - name: 更新网上评分
+        continue-on-error: true   # 评分网站出问题时沿用缓存，照常发布
+        env:
+          SD_RATING_MINUTES: ${{ inputs.rating_minutes || '15' }}
+        run: python -u ratings.py
       - name: 生成网页数据
         run: python build.py
       - name: 保存目录和价格历史
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog_hk.json meta_hk.json history.json
+          git add catalog_hk.json meta_hk.json history.json ratings.json
           git diff --cached --quiet || git commit -m "data: $(date -u +%F)"
+          git pull --rebase   # 长任务运行期间可能有新提交
           git push
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
