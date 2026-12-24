@@ -29,6 +29,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # 取运行时的最新提交；排队的任务否则会用触发时的旧缓存
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
