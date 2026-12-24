@@ -27,12 +27,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .num{font-variant-numeric:tabular-nums}
 .meta{font:var(--type-meta);color:var(--secondary)}
 .soon{color:var(--text);font-weight:600}
+/* 整张卡可点：标题链接铺满全卡，评分来源链接抬到它上面 */
+.row,.feature{position:relative}
+.card-link::after{content:"";position:absolute;inset:0;z-index:1}
+.card-link:focus-visible{outline:none}
+:is(.row,.feature):has(.card-link:focus-visible){outline:2px solid var(--text);outline-offset:3px}
+.web{position:relative;z-index:2;display:inline-block;padding-block:5px;margin-block:-5px;text-decoration:underline;text-decoration-color:var(--tertiary);text-underline-offset:3px}
 .badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:var(--r-pill);background:var(--paper);color:var(--ink);font:600 11px/1 var(--font-sans)}
 
 /* 白色胶囊：唯一的操作样式 */
 .pill{display:flex;align-items:center;justify-content:center;width:100%;height:var(--pill-h);border:0;border-radius:var(--r-pill);background:var(--paper);color:var(--ink);font:var(--type-pill)}
 .pill.sm{position:relative;width:auto;height:var(--pill-compact-h);padding:0 18px;font-size:15px}
-.pill:active,.disc:active,a:active>.pill{opacity:.75}
+.pill:active,.disc:active,.feature:has(.card-link:active) .pill{opacity:.75}
 .circle{display:grid;place-items:center;width:var(--circle);height:var(--circle);border:.5px solid var(--hairline);border-radius:50%;background:var(--surface);padding:0}
 .circle:disabled{color:var(--tertiary);cursor:default}
 
@@ -97,7 +103,7 @@ h2{font:var(--type-section);letter-spacing:var(--track-section)}
 .frames li:first-child .frame{border-radius:var(--r-sheet) 0 0 var(--r-sheet)}
 .frames li:last-child .frame{border-radius:0 var(--r-sheet) var(--r-sheet) 0}
 .frames li+li .frame::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:repeating-linear-gradient(var(--seam-dark) 0 3px,var(--seam-light) 3px 7px)}
-.frame:focus-visible{outline:1px dashed var(--ink);outline-offset:-7px}
+.frame:has(.card-link:focus-visible){outline:1px dashed var(--ink);outline-offset:-7px}
 .frame img,.frame .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b0b0c1a}
 .frame h3{font:600 16.5px/1.25 var(--font-sans);margin:12px 0 4px;overflow-wrap:anywhere}
 .frame .meta{color:var(--ink-2);margin-bottom:4px}
@@ -130,7 +136,7 @@ option{background:var(--surface);color:var(--text)}
 .list{display:grid;gap:var(--row-gap);scroll-margin-top:20px}
 .list>p{color:var(--secondary);padding:24px 0}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:start;min-height:75px;padding:10px 14px 10px 10px;border-radius:var(--r-tile);background:var(--surface)}
-.row:active{background:var(--raised)}
+.row:has(.card-link:active){background:var(--raised)}
 .thumb{width:44px;height:55px;border-radius:var(--r-thumb);background:var(--raised);overflow:hidden}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .row h3{font:var(--type-row-title);overflow-wrap:anywhere}
@@ -167,6 +173,7 @@ option{background:var(--surface);color:var(--text)}
 .row:hover,.chip:not([aria-pressed=true],label:has(:checked),.on,:disabled):hover,.circle:not(:disabled):hover{background-color:var(--raised)}
 .feature:hover,.tabs nav a:hover{color:var(--text)}
 .feature:hover{background:var(--raised)}
+.web:hover{text-decoration-color:currentColor}
 }
 @media(min-width:760px){
 .copy .pill,.alt-line{max-width:362px}
@@ -216,6 +223,7 @@ option{background:var(--surface);color:var(--text)}
     </div>
     <select class="chip" id="sort" aria-label="排序">
       <option value="score">按推荐分</option>
+      <option value="web">按网上评分</option>
       <option value="pct">按折扣力度</option>
       <option value="cny">按价格从低到高</option>
       <option value="end">按截止日期</option>
@@ -234,6 +242,7 @@ option{background:var(--surface);color:var(--text)}
       <option value="200">200 元以内</option>
     </select>
     <label class="chip"><input type="checkbox" id="good" checked>推荐分 ≥ 60</label>
+    <label class="chip"><input type="checkbox" id="webonly">只看有评分</label>
     <label class="chip"><input type="checkbox" id="lowonly">只看史低</label>
   </div>
   <div class="list" id="list"></div>
@@ -244,7 +253,8 @@ option{background:var(--surface);color:var(--text)}
   <div class="title"><h2 id="h-about">说明</h2></div>
   <div class="tiles num" id="fx"></div>
   <div class="notes">
-    <div><h3>推荐分</h3><p>推荐分 = 折扣力度 + 原价档位 + 知名厂商 + 史低加成（满 14 天历史后生效），用来过滤低价小品，不代表游戏评分。今日精选由规则自动挑选。</p></div>
+    <div><h3>推荐分</h3><p>推荐分 = 网上评分 × 60% + 划算程度 × 40%。划算程度看折扣力度、原价档位和史低（满 14 天历史后生效）。网上评分低于 60 的，推荐分最高 40；暂无评分的只按折扣、原价和厂商估算，最高 65。今日精选只选网上评分 75 以上的游戏。</p></div>
+    <div><h3>网上评分</h3><p>优先用 Metacritic 媒体均分（至少 4 家评测），没有再用 Steam 全部语言的玩家好评率（至少 50 条），点评分可以看来源。两者口径不同，好评率通常偏高。评分不一定针对 Switch 版，移植质量请另外留意。游戏由程序按名称匹配，拿不准的显示“暂无评分”。</p></div>
     <div><h3>价格</h3><p>价格为当天抓取，以 eShop 实际显示为准；人民币按当日汇率换算（open.er-api.com），不含港区/日区点卡溢价。</p></div>
     <div><h3>游戏名和语言</h3><p>游戏名已统一转为简体中文：港区由繁体自动转换，日区部分游戏为人工翻译，其余显示原名。日区版本未必带中文，购买前请在商店页确认语言。</p></div>
   </div>
@@ -266,14 +276,25 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PER=50;
 let D=null,R=[],st={r:'',page:0};
-try{const s=JSON.parse(localStorage.getItem('sd-filters')||'{}');if(s.r!=null)st.r=s.r;for(const k of['q','sort','minpct','maxcny'])if(s[k]!=null)$(k).value=s[k];for(const k of['good','lowonly'])if(s[k]!=null)$(k).checked=s[k]}catch(e){}
-const saveF=()=>{try{localStorage.setItem('sd-filters',JSON.stringify({r:st.r,q:$('q').value,sort:$('sort').value,minpct:$('minpct').value,maxcny:$('maxcny').value,good:$('good').checked,lowonly:$('lowonly').checked}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('sd-filters')||'{}');if(s.r!=null)st.r=s.r;for(const k of['q','sort','minpct','maxcny'])if(s[k]!=null)$(k).value=s[k];for(const k of['good','webonly','lowonly'])if(s[k]!=null)$(k).checked=s[k]}catch(e){}
+const saveF=()=>{try{localStorage.setItem('sd-filters',JSON.stringify({r:st.r,q:$('q').value,sort:$('sort').value,minpct:$('minpct').value,maxcny:$('maxcny').value,good:$('good').checked,webonly:$('webonly').checked,lowonly:$('lowonly').checked}))}catch(e){}};
 const money=(cur,v)=>cur==='HK'?'HK$'+v:v.toLocaleString()+' 円';
 const daysLeft=e=>{if(!e)return '';const t=new Date(e+'T23:59:59+08:00'),n=Math.ceil((t-Date.now())/864e5);return n<=0?'<span class="soon">今天结束</span>':n<=3?`<span class="soon">剩 ${n} 天</span>`:`至 ${e.slice(5).replace('-','/')}`};
 const rm=v=>D.fx.MYR_PER_CNY?'RM'+(v*D.fx.MYR_PER_CNY).toFixed(2):'';
 const reg=r=>r==='HK'?'港区':'日区';
 const was=o=>`<s>${esc(money(o.region,o.regular))}</s> ${esc(money(o.region,o.sale))}`;
 const orig=o=>o.orig&&o.orig!==o.title?`<p class="meta">${esc(o.orig)}</p>`:'';
+/* 网上评分：媒体分来自 Metacritic，其余为 Steam 好评率 */
+const LEVEL=['','差评如潮','特别差评','差评','多半差评','褒贬不一','多半好评','好评','特别好评','好评如潮'];
+const big=n=>n>=1e4?(n/1e4).toFixed(1).replace('.0','')+' 万':n.toLocaleString();
+function web(o){
+  if(!o.web_src)return '<span>暂无评分</span>';
+  const ref=encodeURIComponent(o.web_ref),v=o.web;
+  return o.web_src==='mc'
+    ?`<a class="web num" href="https://www.metacritic.com/game/${ref}/">媒体 ${v} ${v>=90?'极佳':v>=75?'好评':v>=60?'一般':'较差'} · ${big(o.web_n)} 家</a>`
+    :`<a class="web num" href="https://store.steampowered.com/app/${ref}/">Steam ${v}% ${LEVEL[o.web_level]||''} · ${big(o.web_n)} 评</a>`;
+}
+const name=o=>`<h3>${o.url?`<a class="card-link" href="${esc(o.url)}">${esc(o.title)}</a>`:esc(o.title)}</h3>`;
 function obj(r){const o={};D.cols.forEach((c,i)=>o[c]=r[i]);return o}
 
 /* 封面：图床只提供 160×90、320×180、560×316 三档缩略图 */
@@ -309,15 +330,15 @@ function renderPicks(){
   pool=[...items.map(x=>x.o),...D.rows.slice(0,150).map(obj)].filter(o=>o.img&&!seen.has(o.img)&&!seen.has(o.title)&&seen.add(o.img)&&seen.add(o.title)).slice(0,60);
   renderWall();
   if(!items.length){$('picks').innerHTML='<p>今天还没有精选。</p>';return}
-  const note=({it,o})=>`${orig(o)}<p class="meta">${esc(it.reason)}</p>${it.alt?`<p class="meta alt">${esc(it.alt)}</p>`:''}`;
+  const note=({it,o})=>`${orig(o)}<p class="meta">${web(o)}</p><p class="meta">${esc(it.reason)}</p>${it.alt?`<p class="meta alt">${esc(it.alt)}</p>`:''}`;
   const [f,...rest]=items,o=f.o;
-  $('picks').innerHTML=`<a class="feature" href="${esc(o.url)}"><div class="slices" style="--img:url('${esc(src(o.img,'l'))}')"><i></i><i></i><i></i><span class="badge num">-${o.pct}%</span></div>
-    <div class="txt"><h3>${esc(o.title)}</h3><p class="meta">${reg(o.region)} · ${daysLeft(o.end)}</p>${note(f)}
-    <div class="buy"><div class="num"><p class="now">¥${o.cny}<small>${rm(o.cny)}</small></p><p class="meta">${was(o)}</p></div><span class="pill sm">去商店</span></div></div></a>`;
+  $('picks').innerHTML=`<article class="feature"><div class="slices" style="--img:url('${esc(src(o.img,'l'))}')"><i></i><i></i><i></i><span class="badge num">-${o.pct}%</span></div>
+    <div class="txt">${name(o)}<p class="meta">${reg(o.region)} · ${daysLeft(o.end)}</p>${note(f)}
+    <div class="buy"><div class="num"><p class="now">¥${o.cny}<small>${rm(o.cny)}</small></p><p class="meta">${was(o)}</p></div><span class="pill sm" aria-hidden="true">去商店</span></div></div></article>`;
   $('frames').innerHTML=rest.map((x,i)=>{const o=x.o;
-    return `<li class="${i?'':'cur'}"><span class="no" aria-hidden="true">${String(i+2).padStart(2,'0')}</span><a class="frame" href="${esc(o.url)}">${pic(o.img,'l','loading="lazy" width="216" height="122"')||'<span class="ph"></span>'}
-    <h3>${esc(o.title)}</h3><p class="meta">${reg(o.region)} · ${daysLeft(o.end)}</p>${note(x)}
-    <div class="now num">¥${o.cny}<small>${rm(o.cny)}</small><span class="badge">-${o.pct}%</span></div><p class="meta num">${was(o)}</p></a></li>`}).join('');
+    return `<li class="${i?'':'cur'}"><span class="no" aria-hidden="true">${String(i+2).padStart(2,'0')}</span><article class="frame">${pic(o.img,'l','loading="lazy" width="216" height="122"')||'<span class="ph"></span>'}
+    ${name(o)}<p class="meta">${reg(o.region)} · ${daysLeft(o.end)}</p>${note(x)}
+    <div class="now num">¥${o.cny}<small>${rm(o.cny)}</small><span class="badge">-${o.pct}%</span></div><p class="meta num">${was(o)}</p></article></li>`}).join('');
   $('strip').hidden=$('arrows').hidden=!rest.length;syncStrip();
 }
 
@@ -336,9 +357,9 @@ $('s-prev').addEventListener('click',()=>$('strip').scrollBy({left:-step()}));
 $('s-next').addEventListener('click',()=>$('strip').scrollBy({left:step()}));
 
 function apply(){
-  const q=$('q').value.trim().toLowerCase(),mp=+$('minpct').value,mc=+$('maxcny').value,g=$('good').checked,lo=$('lowonly').checked,s=$('sort').value;
-  R=D.rows.filter(r=>(!st.r||r[0]===st.r)&&r[5]>=mp&&(!mc||r[6]<=mc)&&(!g||r[12]>=60)&&(!lo||r[11])&&(!q||(r[2]+' '+r[14]+' '+r[8]).toLowerCase().includes(q)));
-  const k={score:(a,b)=>b[12]-a[12],pct:(a,b)=>b[5]-a[5]||b[12]-a[12],cny:(a,b)=>a[6]-b[6],end:(a,b)=>(a[7]||'9').localeCompare(b[7]||'9')}[s];
+  const q=$('q').value.trim().toLowerCase(),mp=+$('minpct').value,mc=+$('maxcny').value,g=$('good').checked,lo=$('lowonly').checked,wo=$('webonly').checked,s=$('sort').value;
+  R=D.rows.filter(r=>(!st.r||r[0]===st.r)&&r[5]>=mp&&(!mc||r[6]<=mc)&&(!g||r[12]>=60)&&(!lo||r[11])&&(!wo||r[17])&&(!q||(r[2]+' '+r[14]+' '+r[8]).toLowerCase().includes(q)));
+  const k={score:(a,b)=>b[12]-a[12],web:(a,b)=>(b[16]??-1)-(a[16]??-1)||b[12]-a[12],pct:(a,b)=>b[5]-a[5]||b[12]-a[12],cny:(a,b)=>a[6]-b[6],end:(a,b)=>(a[7]||'9').localeCompare(b[7]||'9')}[s];
   R.sort(k);st.page=0;saveF();
   for(const i of['sort','minpct','maxcny'])$(i).classList.toggle('on',$(i).selectedIndex>0);
   draw();
@@ -347,17 +368,17 @@ function draw(){
   const n=R.length,pages=Math.max(1,Math.ceil(n/PER));st.page=Math.min(st.page,pages-1);
   $('count').textContent=`共 ${n.toLocaleString()} 款`;
   $('list').innerHTML=R.slice(st.page*PER,st.page*PER+PER).map(r=>{const o=obj(r);
-    return `<a class="row" href="${esc(o.url)}"><div class="lead"><div class="thumb">${pic(o.img,'m',`loading="lazy" width="44" height="55"`)}</div><p class="meta pct num">-${o.pct}%</p></div>
-    <div><h3>${esc(o.title)}</h3>${orig(o)}${o.publisher?`<p class="meta">${esc(o.publisher)}</p>`:''}
-    <p class="meta facts num"><span>${reg(o.region)}</span><span>${daysLeft(o.end)}</span><span>推荐分 ${o.score}</span>${o.hard==='Switch 2'?'<span>Switch 2</span>':''}${o.low?'<span class="badge">史低</span>':''}</p></div>
-    <div class="pr num"><b>¥${o.cny}</b><p class="meta">${rm(o.cny)}</p><p class="meta">${esc(money(o.region,o.sale))}</p><p class="meta"><s>${esc(money(o.region,o.regular))}</s></p></div></a>`}).join('')||'<p>没有符合条件的游戏。</p>';
+    return `<article class="row"><div class="lead"><div class="thumb">${pic(o.img,'m',`loading="lazy" width="44" height="55"`)}</div><p class="meta pct num">-${o.pct}%</p></div>
+    <div>${name(o)}${orig(o)}${o.publisher?`<p class="meta">${esc(o.publisher)}</p>`:''}
+    <p class="meta facts num"><span>${reg(o.region)}</span><span>${daysLeft(o.end)}</span><span>推荐分 ${o.score}</span>${web(o)}${o.hard==='Switch 2'?'<span>Switch 2</span>':''}${o.low?'<span class="badge">史低</span>':''}</p></div>
+    <div class="pr num"><b>¥${o.cny}</b><p class="meta">${rm(o.cny)}</p><p class="meta">${esc(money(o.region,o.sale))}</p><p class="meta"><s>${esc(money(o.region,o.regular))}</s></p></div></article>`}).join('')||'<p>没有符合条件的游戏。</p>';
   $('pg').textContent=`${st.page+1} / ${pages}`;$('prev').disabled=st.page===0;$('next').disabled=st.page>=pages-1;$('pager').hidden=pages<2;
 }
 const segs=document.querySelectorAll('.seg button');
 const markR=()=>{for(const b of segs)b.setAttribute('aria-pressed',String(b.dataset.r===st.r))};
 for(const b of segs)b.addEventListener('click',()=>{st.r=b.dataset.r;markR();if(D)apply()});
 let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>D&&apply(),200)});
-for(const k of['sort','minpct','maxcny','good','lowonly'])$(k).addEventListener('change',()=>D&&apply());
+for(const k of['sort','minpct','maxcny','good','webonly','lowonly'])$(k).addEventListener('change',()=>D&&apply());
 const turn=d=>{st.page+=d;draw();$('list').scrollIntoView({block:'start'})};
 $('prev').addEventListener('click',()=>turn(-1));$('next').addEventListener('click',()=>turn(1));
 

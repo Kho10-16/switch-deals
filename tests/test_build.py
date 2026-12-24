@@ -87,7 +87,6 @@ class Build(unittest.TestCase):
         ds = [deal(str(i), f"G{i}") for i in range(5)]
         out = self.build(ds, {"HK:0": mc(75), "HK:1": mc(74), "HK:2": steam(74.9), "HK:3": steam(80)})
         self.assertEqual({i["id"] for i in out["picks"]["items"]}, {"0", "3"})
-        self.assertIn("Steam 好评率 80%", next(i["reason"] for i in out["picks"]["items"] if i["id"] == "3"))
 
     def test_picks_merge_regions(self):
         ds = [deal("1", "女神異聞錄５"), deal("2", "ペルソナ５", region="JP", pct=75)]

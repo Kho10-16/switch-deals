@@ -111,11 +111,10 @@ def auto_picks(rows, today, fx):
         if any(w in r[2] for w in ("季票", "DLC", "服装", "套装", "Season Pass", "通行证")):
             continue
         used.add(key)
-        rating = f"媒体均分 {math.floor(r[16])}" if r[17] == "mc" else f"Steam 好评率 {math.floor(r[16])}%"
         reg_name = "港区" if r[0] == "HK" else "日区"
         cur = f"{int(r[4])} 港币" if r[0] == "HK" else f"{int(r[4])} 円"
         rm = f" / RM{r[6] * myr:.0f}" if myr else ""
-        reason = f"{rating}。{reg_name} {cur} ≈ ¥{r[6]:.0f}{rm}，{(100 - r[5]) / 10:g} 折" + (f"，至 {r[7][5:].replace('-', '/')}" if r[7] else "") + "。"
+        reason = f"{reg_name} {cur} ≈ ¥{r[6]:.0f}{rm}，{(100 - r[5]) / 10:g} 折" + (f"，至 {r[7][5:].replace('-', '/')}" if r[7] else "") + "。"
         alt = ""
         others = [o for o in by_game[key] if o[0] != r[0]]
         if others:
