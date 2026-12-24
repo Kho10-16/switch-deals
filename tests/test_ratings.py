@@ -165,6 +165,11 @@ class Schedule(unittest.TestCase):
         self.assertEqual(len(lk.mc.urls), 1)
         self.assertEqual(sum("/app/7/" in u for u in lk.steam.urls), 1)
 
+    def test_skip_clears_cached(self):
+        cache = {"HK:1": self.rec(T, 90)}
+        R.run([game()], cache, {"HK:1": {"skip": True}}, T, look(), time.monotonic() + 9, lambda d: 0)
+        self.assertEqual(cache, {})
+
     def test_deadline(self):
         cache = {}
         R.run([game()], cache, {}, T, look(), time.monotonic() - 1, lambda d: 0)

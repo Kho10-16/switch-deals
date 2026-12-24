@@ -1,1 +1,7 @@
-{}
+{
+  "HK:70010000012857": {"steam": 254700, "mc": "resident-evil-4-hd"},
+  "HK:70010000012853": {"mc": "resident-evil-hd-remaster"},
+  "HK:70010000012849": {"mc": "resident-evil-0-hd-remaster"},
+  "JP:70010000015243": {"skip": true},
+  "JP:70010000103269": {"skip": true}
+}
