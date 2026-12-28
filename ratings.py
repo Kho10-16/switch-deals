@@ -405,6 +405,9 @@ def self_check(look):
 
 def run(deals, cache, override, today, look, deadline, rank, workers=4, checkpoint=None):
     """按计划更新 cache，返回 (处理数, 计划总数)。"""
+    for k, ov in override.items():
+        if ov.get("skip"):
+            cache.pop(k, None)       # 屏蔽要连已有的错误评分一起清掉
     todo = plan(deals, cache, override, today, rank)
     it, lock, done = iter(todo), threading.Lock(), [0]
 
